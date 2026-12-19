@@ -73,7 +73,13 @@ def load(pid: str) -> dict | None:
         return None
     if not isinstance(project, dict):
         return None
-    return ensure_stages(project)
+    project = ensure_stages(project)
+    lyrics = project.get("lyrics")
+    if isinstance(lyrics, dict) and "raw" not in lyrics:
+        pages = lyrics.get("pages") or []
+        first = pages[0] if pages and isinstance(pages[0], dict) else {}
+        lyrics["raw"] = str(first.get("original") or first.get("text") or "")
+    return project
 
 
 def workdir(project: dict) -> Path:
@@ -207,7 +213,8 @@ def _write_index() -> None:
                  "updated": i["updated"], "cover": i["cover"]}
                 for i in list_projects()]
         PROJECTS.mkdir(parents=True, exist_ok=True)
-        INDEX.write_text(json.dumps({"projects": data}, ensure_ascii=False, indent=2),
-                         encoding="utf-8")
+        (PROJECTS / "index.json").write_text(
+            json.dumps({"projects": data}, ensure_ascii=False, indent=2),
+            encoding="utf-8")
     except Exception:  # noqa: BLE001
         pass

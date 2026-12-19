@@ -902,13 +902,14 @@ class StyleAndColorUITests(unittest.TestCase):
         self.assertEqual(raw_hits, [])
 
     def test_lyric_editor_online_search_dialog_and_import(self) -> None:
-        from core import lyric_search, settings
+        from core import lyric_search, projects, settings
         from ui.lyric_editor import LyricEditorPage
         from ui.lyric_search_dialog import LyricSearchDialog
 
         with tempfile.TemporaryDirectory() as tmp:
             cfg = Path(tmp) / "settings.json"
-            with mock.patch.object(settings, "SETTINGS_PATH", cfg):
+            with mock.patch.object(settings, "SETTINGS_PATH", cfg), \
+                    mock.patch.object(projects, "PROJECTS", Path(tmp) / "projects"):
                 editor = LyricEditorPage()
                 self.assertEqual([b.text() for b in editor.source_switch.group.buttons()], ["在线", "本地"])
                 self.assertEqual(editor.source_switch.current(), "在线")

@@ -58,6 +58,21 @@ class CorePureBugFixTests(unittest.TestCase):
                 self.assertEqual([x["id"] for x in listed], ["p2"])
                 self.assertEqual(listed[0]["updated"], 0)
 
+    def test_projects_load_backfills_missing_lyrics_raw(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "projects"
+            pdir = root / "legacy"
+            pdir.mkdir(parents=True)
+            (pdir / "project.json").write_text(json.dumps({
+                "id": "legacy", "meta": {"title": "T"},
+                "lyrics": {"pages": [{"name": "主词", "original": "[00:03.00]薄紅"}]},
+                "artifacts": {}, "stages": {},
+            }), encoding="utf-8")
+            with mock.patch.object(projects, "PROJECTS", root):
+                loaded = projects.load("legacy")
+                self.assertEqual(loaded["lyrics"]["raw"], "[00:03.00]薄紅")
+                self.assertIn("sub", loaded["stages"])
+
     def test_projects_copy_media_failed_does_not_mutate_source(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "projects"

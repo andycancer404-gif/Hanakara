@@ -747,7 +747,7 @@ class MainWindow(QWidget):
         if not self.project:
             return
         p = self.project
-        v = pipeline.validate_lyrics(p["lyrics"]["raw"])
+        v = pipeline.validate_lyrics(p["lyrics"].get("raw", ""))
         self.edit_page.set_stats(v["stats"], v["issues"])
         for st in pipeline.STAGES:
             sid = st["id"]
@@ -774,7 +774,7 @@ class MainWindow(QWidget):
             return
         text = self.edit_page.text()
         p = self.project
-        if p["lyrics"]["raw"] == text:
+        if p["lyrics"].get("raw", "") == text:
             self._refresh()
             return
         p["lyrics"]["raw"] = text
